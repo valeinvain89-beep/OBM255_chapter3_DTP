@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Print Shop Quest: Desktop Publishing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a cheerful 16-bit chibi adventure for the DTP classroom
+   IDEA: Pip the Print Fox runs a campus print shop; ? blocks hold DTP questions, Typo Gremlins sneak in
+   PICTURE: the live game canvas, with a warm print studio world and a lavender graphics gallery world
+   COLOUR and TYPE: cream and wood tones in the studio, plum dialogue windows with white borders; Press Start 2P for game text, Nunito for questions
+   LAYOUT: modest title strip, big canvas, dialogue boxes over the scene, touch pad below on phones */
+:root{color-scheme:dark;--bg:#2a1740;--panel:#1b1030;--ink:#fffdf6;--gold:#ffc857;--coral:#ff6b5e;--mint:#5fe0a8;--muted:#c8b6ea}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;justify-content:space-between;padding:14px max(3vw,12px) 8px}
+h1{font:400 clamp(13px,2.2vw,18px)/1.4 "Press Start 2P",monospace;margin:0;color:var(--gold)}
+header p{margin:0;color:var(--muted);font-size:14px}
+.cab{position:relative;margin:0 auto;max-width:1100px;padding:0 max(2vw,8px)}
+.screen{position:relative;border:4px solid #fffdf6;border-radius:12px;overflow:hidden;background:#000;box-shadow:0 0 0 4px #4a2c75}
+canvas#c{display:block;width:100%;height:auto;image-rendering:pixelated}
+.ov{position:absolute;inset:0;display:none;align-items:flex-end;justify-content:center;background:rgba(20,10,40,.35);padding:12px}
+.ov.on{display:flex}
+.ov.mid{align-items:center;background:rgba(20,10,40,.7)}
+.dlg{display:flex;gap:16px;align-items:flex-start;background:var(--panel);border:4px solid #fffdf6;outline:3px solid #1b1030;border-radius:14px;max-width:820px;width:100%;padding:clamp(12px,2vw,20px);max-height:100%;overflow:auto;box-shadow:0 6px 0 rgba(0,0,0,.35)}
+.face{flex:none;width:clamp(56px,9vw,96px);height:auto;image-rendering:pixelated;background:#ffe9b8;border:3px solid #fffdf6;border-radius:10px}
+.body{flex:1}
+.who{font:400 11px/1.4 "Press Start 2P",monospace;color:var(--gold);margin:2px 0 8px}
+.q{font-size:clamp(16px,2vw,19px);font-weight:800;margin:0 0 10px}
+.say{font-size:clamp(15px,1.9vw,18px);font-weight:700;margin:0 0 6px}
+.opts{display:grid;gap:6px}
+.opts button,.btn{font:700 15px/1.35 Nunito,sans-serif;text-align:left;padding:9px 12px 9px 30px;min-height:44px;border-radius:8px;border:2px solid transparent;background:transparent;color:var(--ink);cursor:pointer;position:relative}
+.opts button::before{content:"";position:absolute;left:10px;top:50%;margin-top:-6px;border:6px solid transparent;border-left:8px solid transparent}
+.opts button:hover:not(:disabled),.opts button:focus-visible{border-color:#6a46a8;background:#2f1a52}
+.opts button:hover:not(:disabled)::before,.opts button:focus-visible::before{border-left-color:var(--gold)}
+.opts button:focus-visible,.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.opts button.ok{background:#15513b;border-color:var(--mint)}
+.opts button.no{background:#5a1f22;border-color:var(--coral)}
+.fb{margin-top:10px;font-size:15px;display:none}
+.fb.on{display:block}
+.fb b{color:var(--gold)}
+.btn{display:inline-block;text-align:center;padding:12px 18px;background:var(--gold);color:#2a1a00;border-color:var(--gold);margin-top:12px;font-family:"Press Start 2P",monospace;font-size:11px}
+.how{font-size:15px;color:#ece4fb;margin:0 0 6px;padding-left:18px}
+.how li{margin:3px 0}
+.pad{display:none;justify-content:space-between;gap:10px;margin:10px auto 18px;max-width:1100px;padding:0 max(2vw,8px)}
+.pad div{display:flex;gap:10px}
+.pad button{font:400 14px "Press Start 2P",monospace;width:72px;height:60px;border-radius:12px;border:3px solid #fffdf6;background:var(--panel);color:var(--ink);touch-action:none;user-select:none;-webkit-user-select:none}
+.pad .j{width:110px;background:var(--gold);color:#2a1a00}
+@media (pointer:coarse),(max-width:700px){.pad{display:flex}}
+@media (max-width:520px){.face{display:none}}
+header .snd{font:400 10px/1 "Press Start 2P",monospace;padding:10px 12px;min-height:40px;border-radius:8px;border:2px solid #fffdf6;background:var(--panel);color:var(--gold);cursor:pointer}
+header .snd:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+footer{max-width:1100px;margin:6px auto 20px;padding:0 max(2vw,8px);color:var(--muted);font-size:13px}
+kbd{font:11px "Press Start 2P",monospace;background:#2f1a52;border:1px solid #6a46a8;border-radius:4px;padding:2px 5px}
+</style>
+</head>
+<body>
+<header>
+  <h1>PRINT SHOP QUEST: DESKTOP PUBLISHING</h1>
+  <p>OBM255 · Chapter 3 Desktop Publishing (DTP)</p>
+  <button id="snd" class="snd" aria-pressed="true">♪ SOUND ON</button>
+</header>
+<div class="cab">
+  <div class="screen">
+    <canvas id="c" width="768" height="384" aria-label="Platform game"></canvas>
+    <div class="ov on mid" id="start"><div class="dlg">
+      <canvas class="face" width="16" height="16" data-face="1"></canvas>
+      <div class="body">
+        <p class="who">PROF. PENNY · PRINT SHOP GUIDE</p>
+        <p class="say">Welcome to the campus Print Shop! Help Pip the Print Fox get the newsletter ready for press.</p>
+        <ul class="how">
+          <li><b>World 1 – Print Studio:</b> what DTP is, types of publication, the publishing process</li>
+          <li><b>World 2 – Graphics Gallery:</b> JPEG, GIF, PNG and design guidelines</li>
+          <li>Move with <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd>, jump with <kbd>SPACE</kbd> / <kbd>↑</kbd> / <kbd>W</kbd>.</li>
+          <li>Jump into a <b style="color:var(--gold)">?</b> block to answer. Correct: +100. Wrong: lose a heart.</li>
+          <li>Stomp the Typo Gremlins. Answer every block to unlock the PRINT flag.</li>
+          <li>Sound on: press <kbd>M</kbd> or the ♪ button to mute.</li>
+        </ul>
+        <button class="btn" id="go">PRESS START</button>
+      </div>
+    </div></div>
+    <div class="ov" id="quiz"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="qq">
+      <canvas class="face" width="16" height="16" data-face="1"></canvas>
+      <div class="body">
+        <p class="who" id="qt"></p>
+        <p class="q" id="qq"></p>
+        <div class="opts" id="qo"></div>
+        <div class="fb" id="qf"></div>
+        <button class="btn" id="qc" style="display:none">CONTINUE ▶</button>
+      </div>
+    </div></div>
+    <div class="ov mid" id="msg"><div class="dlg">
+      <canvas class="face" width="16" height="16" data-face="1"></canvas>
+      <div class="body">
+        <p class="who" id="mt"></p>
+        <div id="mb" class="say"></div>
+        <button class="btn" id="mbtn"></button>
+      </div>
+    </div></div>
+  </div>
+</div>
+<div class="pad" aria-label="Touch controls">
+  <div><button id="pl" aria-label="Left">◀</button><button id="pr" aria-label="Right">▶</button></div>
+  <button class="j" id="pj" aria-label="Jump">JUMP</button>
+</div>
+<footer>Original characters, scenes, music and sound effects. Questions are based on the OBM255 Chapter 3 Desktop Publishing slides (Diploma in Office Management and Technology). Tip for class: project this on the screen and let each group answer a block.</footer>
+<script>
+{
+const QS=[
+[ // World 1: DTP, publications, publishing process
+ {q:"Which statement best describes Desktop Publishing (DTP)?",o:["Using a computer and special software to combine text and graphics into publications","Building web pages by typing HTML tags into a text editor","Storing and searching records in a database table","Sending files to a shared cloud folder for teamwork"],a:0,e:"DTP is the process of using a computer and specific software to combine text and graphics into documents such as newsletters, brochures and books."},
+ {q:"Which of these is NOT a desktop publishing program?",o:["Microsoft Publisher","QuarkXpress","Microsoft Access","Adobe PageMaker"],a:2,e:"Publisher, QuarkXpress and PageMaker are DTP software. Microsoft Access is database software."},
+ {q:"A single-page publication that quickly promotes an event, product or service is a…",o:["Brochure","Flyer","Catalogue","Newsletter"],a:1,e:"A flyer is a single-page promotional publication with a simple message that can be read quickly. A brochure is a multi-page promotional piece."},
+ {q:"A homestay owner wants a folded promotional piece with three panels for brochure racks. Which publication fits best?",o:["Flyer","Business card","Tri-fold brochure","Envelope"],a:2,e:"A brochure is a folded promotional piece, and the tri-fold has three panels. It is a common type for introducing a business, product or service."},
+ {q:"The OMSA club wants to send regular updates to its members. Which publication is the best choice?",o:["Newsletter","Poster","Greeting card","Letterhead"],a:0,e:"A newsletter is a simple, crisp publication that gives special information to a defined audience, such as club members."},
+ {q:"Which question belongs to the FIRST step of the publishing process, Designing the publication?",o:["Is the picture cropped correctly?","Who will read this publication?","Is the text alignment correct?","Has the final copy been printed?"],a:1,e:"Designing asks what type of document, how many columns, who the readers are and what look they expect. The other questions come later."},
+ {q:"In Microsoft Publisher, what must you create before you can add text to a page?",o:["A picture frame","A banner","A text frame","A table of contents"],a:2,e:"Text frames must be created before adding text. Frames can hold text, graphics and headlines."},
+ {q:"Which step of the publishing process comes right after “Adding graphics”?",o:["Choosing the layout","Adding text","Designing the publication","Finishing the layout"],a:3,e:"The order is: design the publication, choose the layout, add text, add graphics, finish the layout, then print."},
+ {q:"While finishing the layout, you check a picture frame. Which is the right thing to ask?",o:["Is the picture related to the text and positioned effectively?","Which printer brand is the cheapest?","Is the newsletter title in the future tense?","How many columns does the page need?"],a:0,e:"When evaluating picture frames, check that the picture is positioned effectively, relates to the text and is cropped well."},
+ {q:"Which tip is part of the flyer guidelines?",o:["Use as many fonts as possible to stand out","Avoid too many fonts and keep the content simple","Fill every space with small text","Leave out graphics to save space"],a:1,e:"A flyer should keep its content simple, avoid too many fonts, include graphics and use catchy words."}
+],
+[ // World 2: graphics and design guidelines
+ {q:"What is the trade-off when a JPEG file is compressed more?",o:["The file gets larger but sharper","The file gets smaller but loses quality","Nothing changes in the file","It becomes animated"],a:1,e:"JPEG uses compression. The more compressed, the smaller the file but the lower the quality, so aim for a balance."},
+ {q:"Which graphics format can combine several images into one animated file?",o:["JPEG","PNG","GIF","BMP"],a:2,e:"GIF can combine several images into a single animated file. It works best for images with only a few distinct colours."},
+ {q:"You need a logo with a transparent background to sit on a coloured poster. Which format is best?",o:["PNG","JPEG","GIF","TXT"],a:0,e:"PNG supports transparent backgrounds through an alpha channel, which suits logos. It also uses lossless compression."},
+ {q:"For print, images should be at least how many dpi?",o:["72 dpi","150 dpi","200 dpi","300 dpi"],a:3,e:"The design guidelines say use high-resolution images of at least 300 dpi for print."},
+ {q:"According to the design guidelines, what should you do FIRST before choosing fonts and colours?",o:["Define the purpose and objective","Pick the paper stock","Proofread the final copy","Print a test copy"],a:0,e:"The purpose and objective guide every design decision, so define them first: promote a product, inform about an event or give company information."},
+ {q:"You are designing a brochure for international tourists. Which guideline applies most directly?",o:["Plan the paper finish only","Know your target audience and tailor content, visuals and language","Use lots of small text","Skip the images"],a:1,e:"Understand who will read the brochure and tailor the content, visuals and language to them."},
+ {q:"Which of these should be decided EARLY under “Plan for print specifications”?",o:["The headline wording","The font of the footer","Size, fold type, paper stock and finish","The date of the next issue"],a:2,e:"Decide size, fold type (bi-fold, tri-fold), paper stock and finish early, and allow for bleed and safe zones."},
+ {q:"Your newsletter uses a different colour palette and font on every page. Which guideline is broken?",o:["Proofread thoroughly","Keep content concise","Use high-quality visuals","Maintain consistent branding"],a:3,e:"Use the same colours, fonts and style throughout. Consistency builds recognition and a professional look."},
+ {q:"What is the best way to proofread a publication before it goes out?",o:["Check only on screen once","Print a test copy and let others proofread it too","Trust the spell checker alone","Ask the printer to fix mistakes"],a:1,e:"Review spelling, grammar and facts, print a test copy and have others check it. Mistakes in print are costly."},
+ {q:"Which is a common reason a newsletter is NOT effective?",o:["It gives readers useful, relevant content","It has a clear visual hierarchy","It is overly promotional, focusing only on the business","It is easy to read on mobile"],a:2,e:"Newsletters that only promote the business, rather than give readers value, are quickly ignored."}
+]];
+const NAMES=["World 1 · Print Studio","World 2 · Graphics Gallery"];
+const T=32,ROWS=12,c=document.getElementById('c'),x=c.getContext('2d');x.imageSmoothingEnabled=false;
+const $=id=>document.getElementById(id);
+function build(w,pits,qcols,bricks,coins,enemies,stairs){
+ const g=[];for(let r=0;r<ROWS;r++)g.push(Array(w).fill(' '));
+ for(let col=0;col<w;col++)if(!pits.some(p=>col>=p[0]&&col<=p[1])){g[10][col]='#';g[11][col]='#'}
+ qcols.forEach(q=>g[q[1]||6][q[0]]='?');
+ bricks.forEach(b=>{for(let i=b[0];i<=b[1];i++)g[b[2]][i]='B'});
+ coins.forEach(k=>g[k[1]][k[0]]='C');
+ for(let s=0;s<4;s++)for(let h=0;h<=s;h++)g[9-h][stairs+s]='#';
+ g[9][w-4]='F';
+ return {g,w,enemies:enemies.map(e=>({x:e*T,y:10*T-24,w:28,h:24,vx:-1,alive:true}))};
+}
+const LV=[
+ ()=>build(124,[[22,23],[47,48],[79,81]],[[7],[17],[29],[39],[53],[64,4],[73],[88],[99],[108]],[[16,16,6],[18,18,6],[38,38,6],[40,40,6],[60,66,7],[86,87,6],[89,90,6]],[[12,8],[13,8],[33,8],[34,8],[57,8],[58,8],[94,8],[95,8],[103,8]],[14,35,52,69,93,104],112),
+ ()=>build(128,[[19,21],[44,45],[70,72],[97,98]],[[8],[16],[27],[37,4],[52],[62,4],[78],[89],[104],[112]],[[26,26,6],[28,28,6],[34,40,7],[60,64,7],[76,77,6],[79,80,6],[102,103,6],[105,106,6]],[[12,8],[31,8],[32,8],[56,8],[57,8],[84,8],[85,8],[109,8]],[12,30,50,58,83,94,108,111],116)
+];
+// ---------- original sprites: Pip the Print Fox, Prof. Penny, Typo Gremlin ----------
+const HEAD=[
+"..OO........OO..",
+".OFFO......OFFO.",
+".OFfFOOOOOOFfFO.",
+".OFFFFFFFFFFFFO.",
+"OFFFFFFFFFFFFFFO",
+"OFFFFFFFFFFFFFFO",
+"OFSSSSSSSSSSSSFO",
+"OSSSSSSSSSSSSSSO",
+"OSSEESSSSSSEESSO",
+"OSSEESSSSSSEESSO",
+"OSCCSSSSSSSSCCSO",
+"OSSSSSSMMSSSSSSO",
+".OSSSSSSSSSSSSO.",
+"..OOSSSSSSSSOO..",
+"...OYYYYYYYYO...",
+"..OYYYYyyYYYYO..",
+"..OBBBBBBBBBBO..",
+"...OBBBBBBBBO..."];
+function head(m){const h=HEAD.slice();
+ if(m=='happy'){h[9]="OSSSSSSSSSSSSSSO";h[11]="OSSSMMMMMMMMSSSO"}
+ if(m=='sad'){h[9]="OSSEETSSSSTEESSO";h[11]="OSSSSSSSSSSSSSSO";h[12]=".OSSSSMMMMSSSSO."}
+ return h}
+const LEGS=[[
+"....OFFO.OFFO...",
+"....OWWO.OWWO...",
+"...ONNNO.ONNNO..",
+"...OOOO...OOOO.."],[
+"....OFFOOFFO....",
+"...OFFO..OWWO...",
+"..ONNNO..ONNNO..",
+"..OOOO....OOOO.."],[
+"...OFFO...OFFO..",
+"..OWWO.....OWWO.",
+"..ONNO.....ONNO.",
+"..OOO.......OOO."]];
+const HCOL={O:"#4a2a1a",F:"#f08a24",f:"#ffb15c",S:"#fff0d6",E:"#2a1a1a",C:"#ffa3a3",M:"#c0392b",T:"#7fd0ff",Y:"#2bb3a3",y:"#1d8a7d",B:"#3a6df0",W:"#ffffff",N:"#7a4a2a"};
+const BUG=[[
+"....KKKKKKKK....",
+"..KKPPPPPPPPKK..",
+".KPPPPPPPPPPPPK.",
+"KPPKKPPPPPPKKPPK",
+"KPPPWWPPPPWWPPPK",
+"KPPPWEPPPPWEPPPK",
+"KPPPPPPPPPPPPPPK",
+"KPPPPPMMMMPPPPPK",
+"KPPPPMRRRRMPPPPK",
+".KPPPPPPPPPPPPK.",
+"..KKKKKKKKKKKK..",
+"..KFK......KFK..",
+"..KKK......KKK.."],[
+"................",
+"....KKKKKKKK....",
+"..KKPPPPPPPPKK..",
+".KPPKKPPPPKKPPK.",
+"KPPPWWPPPPWWPPPK",
+"KPPPWEPPPPWEPPPK",
+"KPPPPPPPPPPPPPPK",
+"KPPPPPMMMMPPPPPK",
+"KPPPPMRRRRMPPPPK",
+".KPPPPPPPPPPPPK.",
+"..KKKKKKKKKKKK..",
+"....KFK..KFK....",
+"....KKK..KKK...."]];
+const BCOL={K:"#1f3a1a",P:"#7ad04a",W:"#ffffff",E:"#1b1b2b",M:"#2a4f1a",R:"#ff6b8a",F:"#ffb44a"};
+const GUIDE=[
+".....TTTTTT.....",
+"...TTTTTTTTTT...",
+"..TTTTTTTTTTTT..",
+".TTTtSSSSSStTTT.",
+".TTtSSSSSSSStTT.",
+".TTSLLLSSLLLSTT.",
+".TTSLELSSLELSTT.",
+".TTSLLLSSLLLSTT.",
+".TTSCCSSSSCCSTT.",
+".TTtSSSMMSSStTT.",
+".TTTtSSSSSStTTT.",
+"TTTTTTSSSSTTTTTT",
+"TTTTTTTTTTTTTTTT",
+"TTTPPPPPPPPPPTTT",
+"TTPPPPPPPPPPPPTT",
+"TPPPPPPPPPPPPPPT"];
+function guide(m){const g=GUIDE.slice();if(m=='happy')g[9]=".TTtSSMMMMSStTT.";if(m=='sad')g[9]=".TTtSSSWWSSStTT.";return g}
+const GCOL={T:"#7b4fd6",t:"#5a37a8",S:"#ffd9b8",W:"#7a3a3a",E:"#2a1a1a",L:"#d9c9ff",C:"#ffa3a3",M:"#d9534f",P:"#3ab0a0"};
+function spr(ctx,m,col,px,py,s,flip){for(let r=0;r<m.length;r++){const row=m[r];for(let k=0;k<row.length;k++){const ch=row[flip?row.length-1-k:k];if(ch=='.'||!col[ch])continue;ctx.fillStyle=col[ch];ctx.fillRect(Math.round(px+k*s),Math.round(py+r*s),s,s)}}}
+function faces(m){document.querySelectorAll('canvas.face').forEach(f=>{const g=f.getContext('2d');g.fillStyle="#ffe9b8";g.fillRect(0,0,16,16);spr(g,guide(m),GCOL,0,0,1,false)})}faces('');
+
+// ---------- original chiptune sound (Web Audio, generated in the browser) ----------
+let AC=null,master=null,muted=false,bgmOn=false,bgmTimer=null,nextNote=0,step=0;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=0.22;master.connect(AC.destination)}catch(e){AC=null}}if(AC&&AC.state=='suspended')AC.resume();return AC}
+function tone(f,d,type='square',vol=0.5,t0=0,f2=null,dest=null){const a=ac();if(!a||muted)return;const t=a.currentTime+t0,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+ g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+d);o.connect(g);g.connect(dest||master);o.start(t);o.stop(t+d+0.02)}
+function noise(d,vol=0.4,t0=0,hp=800){const a=ac();if(!a||muted)return;const t=a.currentTime+t0,len=Math.floor(a.sampleRate*d),buf=a.createBuffer(1,len,a.sampleRate),ch=buf.getChannelData(0);for(let i=0;i<len;i++)ch[i]=Math.random()*2-1;
+ const src=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();src.buffer=buf;fl.type='highpass';fl.frequency.value=hp;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+d);src.connect(fl);fl.connect(g);g.connect(master);src.start(t)}
+const N=n=>440*Math.pow(2,(n-69)/12);
+const SFX={
+ jump:()=>{tone(N(67),0.16,'square',0.35,0,N(84))},
+ coin:()=>{tone(N(83),0.07,'square',0.3);tone(N(88),0.22,'square',0.3,0.07)},
+ bump:()=>{tone(N(48),0.08,'triangle',0.6,0,N(40));noise(0.05,0.2,0,1500)},
+ open:()=>{[76,79,84].forEach((n,i)=>tone(N(n),0.09,'triangle',0.45,i*0.06))},
+ correct:()=>{[72,76,79,84].forEach((n,i)=>tone(N(n),0.12,'square',0.3,i*0.07));tone(N(88),0.35,'triangle',0.4,0.28);tone(N(96),0.25,'sine',0.25,0.34)},
+ wrong:()=>{tone(N(62),0.18,'sawtooth',0.25);tone(N(57),0.35,'sawtooth',0.25,0.17,N(52))},
+ stomp:()=>{noise(0.08,0.35,0,600);tone(N(72),0.12,'square',0.3,0,N(55))},
+ hurt:()=>{tone(N(76),0.35,'square',0.3,0,N(48));noise(0.12,0.15,0,2000)},
+ select:()=>{tone(N(84),0.05,'square',0.2)},
+ clear:()=>{[67,72,76,79,84,79,84,88].forEach((n,i)=>tone(N(n),0.14,'square',0.28,i*0.11));tone(N(91),0.6,'triangle',0.4,0.9)},
+ over:()=>{[71,67,64,62,60].forEach((n,i)=>tone(N(n),0.22,'triangle',0.45,i*0.2))},
+ locked:()=>{tone(N(60),0.08,'square',0.25);tone(N(60),0.08,'square',0.25,0.12)}
+};
+function sfx(n){try{SFX[n]&&SFX[n]()}catch(e){}}
+function voice(f,t,d,type,vol,lp,att=0.01,det=0){const a=AC,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(det)o.detune.value=det;
+ g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+att);g.gain.setValueAtTime(vol,t+Math.max(att,d*0.6));g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+ let node=o;if(lp){const fl=a.createBiquadFilter();fl.type='lowpass';fl.frequency.value=lp;fl.Q.value=0.7;o.connect(fl);node=fl}node.connect(g);g.connect(master);o.start(t);o.stop(t+d+0.05);return o}
+function lead(f,t,d,vol){const o=voice(f,t,d,'triangle',vol,2600,0.03);voice(f*2,t,d,'sine',vol*0.25,3000,0.03);
+ const lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=5.2;lg.gain.value=f*0.008;lfo.connect(lg);lg.connect(o.frequency);lfo.start(t+0.12);lfo.stop(t+d+0.05)}
+function drum(kind,t){const a=AC;if(kind=='k'){const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+0.16);g.gain.setValueAtTime(0.9,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.22);o.connect(g);g.connect(master);o.start(t);o.stop(t+0.25)}
+ else{const d=kind=='s'?0.16:0.035,len=Math.floor(a.sampleRate*d),buf=a.createBuffer(1,len,a.sampleRate),ch=buf.getChannelData(0);for(let i=0;i<len;i++)ch[i]=Math.random()*2-1;
+  const src=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();src.buffer=buf;fl.type=kind=='s'?'bandpass':'highpass';fl.frequency.value=kind=='s'?1800:7500;g.gain.setValueAtTime(kind=='s'?0.35:0.07,t);g.gain.exponentialRampToValueAtTime(0.001,t+d);src.connect(fl);fl.connect(g);g.connect(master);src.start(t);
+  if(kind=='s')voice(190,t,0.08,'triangle',0.18,0)}}
+// original bouncy tunes: C major for the studio, G major for the gallery
+const SONGS=[
+ {bpm:112,chords:[[60,64,67,71],[57,60,64,67],[53,57,60,64],[55,59,62,65]],bass:[36,33,41,43],
+  mel:[[0,76,2],[2,79,2],[4,83,4],[8,81,2],[10,79,2],[12,76,4],[16,72,2],[18,76,2],[20,81,4],[24,79,2],[26,76,2],[28,72,4],[32,77,2],[34,81,2],[36,84,4],[40,81,2],[42,79,2],[44,77,4],[48,79,2],[50,83,2],[52,86,4],[56,84,8]]},
+ {bpm:100,chords:[[67,71,74,78],[64,67,71,74],[60,64,67,71],[62,66,69,72]],bass:[43,40,36,38],
+  mel:[[0,79,3],[3,83,3],[6,86,2],[8,83,4],[12,79,4],[16,76,3],[19,79,3],[22,83,2],[24,79,4],[28,76,4],[32,72,3],[35,76,3],[38,79,2],[40,84,4],[44,79,4],[48,78,3],[51,81,3],[54,86,2],[56,81,8]]}];
+const GROOVE=[[0,0,1],[3,12,0.7],[6,0,0.8],[8,7,0.9],[10,0,0.7],[11,12,0.6],[14,10,0.7]];
+function bgmTick(){const a=ac();if(!a)return;const song=SONGS[lv]||SONGS[0],s16=60/song.bpm/4;
+ while(nextNote<a.currentTime+0.2){const t=Math.max(nextNote,a.currentTime),i=step%64,bar=Math.floor(i/16),b=i%16;
+  if(!muted&&bgmOn){
+   if(b==0)song.chords[bar].forEach(n=>{voice(N(n),t,s16*15,'sawtooth',0.035,1300,0.06,-7);voice(N(n),t,s16*15,'sawtooth',0.035,1300,0.06,7)});
+   if(b==8)song.chords[bar].forEach(n=>voice(N(n+12),t,s16*3,'square',0.02,2200,0.01));
+   GROOVE.forEach(([st,off,v])=>{if(st==b)voice(N(song.bass[bar]+off),t,s16*1.6,'square',0.11*v,700,0.005)});
+   if(b%4==0)drum('k',t);if(b==4||b==12)drum('s',t);if(b%2==0)drum('h',t);
+   song.mel.forEach(([st,n,len])=>{if(st==i)lead(N(n),t,s16*len*0.95,0.16)})}
+  nextNote+=s16;step++}}
+function startBgm(){const a=ac();if(!a)return;bgmOn=true;nextNote=a.currentTime+0.1;step=0;if(!bgmTimer)bgmTimer=setInterval(bgmTick,50)}
+function setMute(m){muted=m;const b=$('snd');if(b){b.textContent=m?'♪ SOUND OFF':'♪ SOUND ON';b.setAttribute('aria-pressed',String(!m))}}
+// ---------- game state ----------
+let L,lv=0,P,cam=0,score=0,hearts=3,inv=0,qi=0,ans=0,correct=0,state='start',keys={},toast=null,frame=0;
+function load(n){lv=n;L=LV[n]();qi=0;ans=0;P={x:2*T,y:10*T-42,vx:0,vy:0,w:22,h:42,on:false,face:1,safe:2*T,step:0,mood:'',moodT:0};cam=0;inv=60}
+const solid=ch=>ch=='#'||ch=='B'||ch=='?'||ch=='U';
+const tile=(cx,cy)=>(cy<0||cy>=ROWS||cx<0||cx>=L.w)?' ':L.g[cy][cx];
+function collide(o,dx,dy,isP){
+ o.x+=dx;let x0=Math.floor(o.x/T),x1=Math.floor((o.x+o.w-1)/T),y0=Math.floor(o.y/T),y1=Math.floor((o.y+o.h-1)/T);
+ for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++)if(solid(tile(tx,ty))){if(dx>0)o.x=tx*T-o.w;if(dx<0)o.x=(tx+1)*T;o.vx=0}
+ o.y+=dy;x0=Math.floor(o.x/T);x1=Math.floor((o.x+o.w-1)/T);y0=Math.floor(o.y/T);y1=Math.floor((o.y+o.h-1)/T);
+ o.on=false;
+ for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++){const ch=tile(tx,ty);if(!solid(ch))continue;
+  if(dy>0){o.y=ty*T-o.h;o.vy=0;o.on=true}
+  if(dy<0){o.y=(ty+1)*T;o.vy=0;if(ch=='?'){L.g[ty][tx]='U';sfx('bump');ask()}else if(isP)sfx('bump')}}
+}
+function gameOver(msg){state='over';faces('sad');sfx('over');show('PROF. PENNY','Oh no, '+msg+' Score: <b>'+score+'</b>. Let’s try this world again!','RETRY WORLD',()=>{hearts=3;load(lv);state='play'})}
+function hurt(){if(inv>0)return;hearts--;inv=90;sfx('hurt');P.mood='sad';P.moodT=90;if(hearts<=0)gameOver('the typo gremlins got into the print run!')}
+function ask(){const q=QS[lv][qi%QS[lv].length];qi++;state='quiz';$('qt').textContent='PROF. PENNY · '+NAMES[lv].toUpperCase()+' · Q'+qi+'/'+QS[lv].length;$('qq').textContent=q.q;
+ const box=$('qo');box.innerHTML='';$('qf').className='fb';$('qc').style.display='none';
+ const ord=[0,1,2,3].sort(()=>Math.random()-.5);ord.forEach((i,n)=>{const b=document.createElement('button');b.textContent=String.fromCharCode(65+n)+'. '+q.o[i];b.dataset.i=i;b.onclick=()=>pick(q,i);b.onfocus=()=>sfx('select');box.appendChild(b)});
+ faces('');setTimeout(()=>sfx('open'),120);$('quiz').classList.add('on');box.firstChild.focus();keys={}}
+function pick(q,i){[...$('qo').children].forEach(b=>{const k=+b.dataset.i;b.disabled=true;if(k==q.a)b.classList.add('ok');else if(k==i)b.classList.add('no')});
+ ans++;const ok=i==q.a;if(ok){score+=100;correct++}else hearts--;faces(ok?'happy':'sad');sfx(ok?'correct':'wrong');P.mood=ok?'happy':'sad';P.moodT=150;
+ $('qf').innerHTML=ok?'<b>Correct! +100</b> ':'<b>Not quite, you lose a heart.</b> ';const s=document.createElement('span');s.textContent=q.e;$('qf').appendChild(s);$('qf').className='fb on';
+ const cb=$('qc');cb.style.display='inline-block';cb.focus();cb.onclick=()=>{$('quiz').classList.remove('on');keys={};
+  if(hearts<=0){gameOver('too many mistakes slipped into the print!');return}
+  state='play';if(ans>=QS[lv].length)toast=['All blocks answered! The PRINT flag is open →',180]}}
+function show(t,b,btn,fn){$('mt').textContent=t;$('mb').innerHTML=b;$('mbtn').textContent=btn;$('mbtn').onclick=()=>{$('msg').classList.remove('on');fn()};$('msg').classList.add('on');$('mbtn').focus()}
+function win(){state='msg';faces('happy');sfx('clear');P.mood='happy';P.moodT=999;score+=300;if(lv==0){show('PROF. PENNY','Print Studio is clear! +300 bonus. Next stop: the <b>Graphics Gallery</b> for image formats and design guidelines.','NEXT WORLD ▶',()=>{load(1);state='play'})}
+ else{const total=QS[0].length+QS[1].length,st=correct>=18?3:correct>=13?2:1;
+  show('PROF. PENNY','Newsletter printed! You answered <b>'+correct+' of '+total+'</b> correctly. Final score: <b>'+score+'</b> '+'★'.repeat(st)+'☆'.repeat(3-st)+'<br>Lesson learned: review any question you missed in Chapter 3, Desktop Publishing.','PLAY AGAIN',()=>{score=0;hearts=3;correct=0;load(0);state='play'})}}
+function update(){frame++;if(inv>0)inv--;if(P.moodT>0&&--P.moodT==0)P.mood='';if(toast&&--toast[1]<=0)toast=null;
+ const l=keys.ArrowLeft||keys.a||keys.A,r=keys.ArrowRight||keys.d||keys.D,j=keys[' ']||keys.ArrowUp||keys.w||keys.W;
+ P.vx=r?3.2:l?-3.2:P.vx*0.7;if(Math.abs(P.vx)<.1)P.vx=0;if(r)P.face=1;if(l)P.face=-1;if(P.vx!=0&&P.on)P.step++;
+ if(j&&P.on){P.vy=-12.2;P.on=false;sfx('jump')}
+ if(!j&&P.vy<-4)P.vy+=0.8;P.vy=Math.min(P.vy+0.55,12);
+ collide(P,P.vx,0,true);if(state!='play')return;collide(P,0,P.vy,true);if(state!='play')return;
+ if(P.x<0)P.x=0;if(P.on)P.safe=P.x;
+ if(P.y>ROWS*T){hurt();let sc=Math.floor(P.safe/T)-1;while(sc>0&&tile(sc,10)!='#')sc--;P.x=sc*T+4;P.y=5*T;P.vy=0;P.vx=0;if(state!='play')return}
+ const cx0=Math.floor(P.x/T),cx1=Math.floor((P.x+P.w)/T),cy0=Math.floor(P.y/T),cy1=Math.floor((P.y+P.h)/T);
+ for(let ty=cy0;ty<=cy1;ty++)for(let tx=cx0;tx<=cx1;tx++){const ch=tile(tx,ty);if(ch=='C'){L.g[ty][tx]=' ';score+=10;sfx('coin')}
+  if(tx==L.w-4&&ty<10){if(ans>=QS[lv].length){win();return}else if(!toast){sfx('locked');toast=['Answer all '+QS[lv].length+' ? blocks first ('+ans+'/'+QS[lv].length+')',120]}}}
+ L.enemies.forEach(e=>{if(!e.alive)return;const nx=e.x+e.vx,ahead=Math.floor((e.vx<0?nx:nx+e.w)/T);
+  if(!solid(tile(ahead,10))||solid(tile(ahead,9)))e.vx=-e.vx;else e.x=nx;
+  if(P.x<e.x+e.w&&P.x+P.w>e.x&&P.y<e.y+e.h&&P.y+P.h>e.y){if(P.vy>0&&P.y+P.h-e.y<16){e.alive=false;P.vy=-8;score+=50;sfx('stomp')}else hurt()}});
+ cam=Math.max(0,Math.min(P.x-c.width*0.4,L.w*T-c.width));
+}
+// ---------- scenery ----------
+const W=c.width,H=c.height;
+function px(col,X,Y,w,h){x.fillStyle=col;x.fillRect(Math.round(X),Math.round(Y),w,h)}
+const mod=(a,n)=>((a%n)+n)%n;
+function windowArt(X,Y){px("#8a5a32",X,Y,76,92);px("#9fdcff",X+6,Y+6,64,80);px("#ffffff",X+14,Y+18,30,8);px("#ffffff",X+22,Y+12,22,8);px("#8a5a32",X+36,Y+6,4,80);px("#8a5a32",X+6,Y+44,64,4);px("#ffe27a",X+48,Y+54,16,16)}
+function poster(X,Y,k){px("#fffdf6",X,Y,56,70);px("#2a1e2e",X,Y,56,2);px("#2a1e2e",X,Y+68,56,2);
+ if(k==0){px("#ff6b5e",X+6,Y+6,44,16);px("#cfc6e6",X+6,Y+28,44,4);px("#cfc6e6",X+6,Y+36,36,4);px("#5fb8e8",X+6,Y+46,20,16)}
+ else if(k==1){[0,1,2].forEach(i=>{px(["#ffd23f","#5fe0a8","#ff9ec7"][i],X+4+i*17,Y+6,15,58)});px("#2a1e2e",X+19,Y+6,1,58);px("#2a1e2e",X+36,Y+6,1,58)}
+ else{px("#7b4fd6",X+4,Y+6,48,10);[0,1].forEach(i=>{px("#cfc6e6",X+6+i*24,Y+22,20,4);px("#cfc6e6",X+6+i*24,Y+30,20,4);px("#cfc6e6",X+6+i*24,Y+38,20,4);px("#5fb8e8",X+6+i*24,Y+46,20,14)})}}
+function press(X,base){px("#7e8aa0",X,base-54,92,54);px("#a9b4c8",X,base-54,92,6);px("#5d687e",X,base-12,92,12);px("#5fe0a8",X+8,base-42,10,6);px("#ff6b5e",X+22,base-42,10,6);
+ px("#fffdf6",X+36,base-64,44,14);px("#fffdf6",X+44,base-76,36,14);px("#cfc6e6",X+50,base-70,22,2);px("#2a1e2e",X+14,base-26,64,8)}
+function shelf(X,Y){px("#a8693a",X,Y,150,6);px("#7d4a24",X,Y+6,150,3);const cols=["#ffffff","#ffd23f","#9fdcff","#ffb3c7","#ffffff"];for(let k=0;k<5;k++){px(cols[k],X+6+k*28,Y-18,24,18);px("rgba(0,0,0,.18)",X+6+k*28,Y-6,24,2)}}
+function bgStudio(){let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#fff4dc");g.addColorStop(1,"#f5d9a0");x.fillStyle=g;x.fillRect(0,0,W,H);
+ for(let k=0;k<20;k++)px("rgba(160,110,60,.10)",k*40,0,2,H);
+ for(let i=-1;i<5;i++)windowArt(i*290-mod(cam*0.25,290)+40,48);
+ for(let i=-1;i<7;i++)poster(i*210-mod(cam*0.35,210)+130,160,mod(i,3));
+ for(let i=-1;i<4;i++)shelf(i*340-mod(cam*0.45,340)+30,262);
+ for(let i=-1;i<4;i++)press(i*330-mod(cam*0.6,330)+190,322)}
+function frameArt(X,Y,k){px("#fffdf6",X,Y,64,52);px("#2a1e2e",X,Y,64,3);px("#2a1e2e",X,Y+49,64,3);px("#2a1e2e",X,Y,3,52);px("#2a1e2e",X+61,Y,3,52);
+ if(k==0){px("#8fd3ff",X+5,Y+5,54,26);px("#6cc04a",X+5,Y+31,54,16);px("#ffe27a",X+40,Y+9,10,10);x.fillStyle="#4a9e34";x.beginPath();x.moveTo(X+5,Y+31);x.lineTo(X+24,Y+14);x.lineTo(X+44,Y+31);x.fill()}
+ else if(k==1){px("#1b1030",X+5,Y+5,54,42);px("#ff6bb0",X+24,Y+14,6,6);px("#ff6bb0",X+34,Y+14,6,6);px("#ff6bb0",X+20,Y+18,24,8);px("#ff6bb0",X+24,Y+26,16,6);px("#ff6bb0",X+28,Y+32,8,4)}
+ else{for(let a=0;a<6;a++)for(let b=0;b<4;b++)px((a+b)%2?"#ffffff":"#d9d2ec",X+5+a*9,Y+5+b*10,9,10);px("#7b4fd6",X+18,Y+14,28,24);px("#fffdf6",X+24,Y+20,16,12)}
+ x.fillStyle="#2a1e2e";x.font="8px 'Press Start 2P',monospace";x.textAlign="center";x.fillText(["JPEG","GIF","PNG"][k],X+32,Y+68)}
+function bgGallery(){let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#c9b6ff");g.addColorStop(1,"#fde2f3");x.fillStyle=g;x.fillRect(0,0,W,H);
+ for(let i=-1;i<8;i++){const bx=i*130-mod(cam*0.15,130);px(["#ff6b5e","#ffd23f","#5fe0a8","#5fb8e8"][mod(i,4)],bx+20,44,14,10);px("#2a1e2e",bx+20,42,130,1)}
+ for(let i=-1;i<6;i++)frameArt(i*240-mod(cam*0.3,240)+60,92+(mod(i,2))*28,mod(i,3));
+ px("rgba(255,255,255,.35)",0,250,W,70);
+ const sw=["#00bcd4","#e91e8c","#ffeb3b","#222244"];for(let i=-1;i<12;i++){const sx=i*70-mod(cam*0.5,70)+20;x.fillStyle=sw[mod(i,4)];x.beginPath();x.arc(sx+20,296,16,0,7);x.fill();px("rgba(255,255,255,.5)",sx+12,288,6,6)}
+ for(let i=-1;i<5;i++){const bx=i*300-mod(cam*0.6,300)+120;px("#8b6fd0",bx,262,8,60);px("#8b6fd0",bx+54,262,8,60);px("#fffdf6",bx-4,244,70,22);px("#2a1e2e",bx-4,266,70,2)}}
+// ---------- tiles ----------
+function tileArt(ch,X,Y,r,col){
+ if(ch=='#'){if(lv==0){px(r==10?"#e8b878":"#c48e52",X,Y,T,T);if(r==10){px("#f7d9a4",X,Y,T,5)}px("#a8723a",X,Y+15,T,2);px("#a8723a",X+((col*7)%20)+4,Y+22,6,2)}
+  else{const ck=(col+r)%2==0;px(r==10?(ck?"#ffffff":"#e6dcff"):"#8b6fd0",X,Y,T,T);if(r==10)px("#bfa8f0",X,Y,T,3);else px("#7355b8",X+(col*9)%24+3,Y+12,5,5)}
+  px("rgba(0,0,0,.12)",X+T-2,Y,2,T)}
+ else if(ch=='B'){if(lv==0){px("#fffdf6",X,Y,T,T);px("#5fb8e8",X,Y+10,T,6);px("#cfc6e6",X,Y+22,T,2);px("#2a1e2e",X,Y,T,2);px("#2a1e2e",X,Y+T-2,T,2)}
+  else{px("#ffb3c7",X,Y,T,T);px("#ff6b9a",X+4,Y+4,T-8,T-8);px("#fff2f6",X+8,Y+8,8,6);px("#2a1e2e",X,Y,T,2);px("#2a1e2e",X,Y+T-2,T,2)}px("rgba(0,0,0,.25)",X+T-2,Y,2,T)}
+ else if(ch=='?'||ch=='U'){const u=ch=='U';px("#2a1e2e",X,Y,T,T);px(u?"#a08a6a":"#ffd23f",X+2,Y+2,T-4,T-4);px(u?"#7e6a50":"#e0a800",X+2,Y+T-6,T-4,4);px(u?"#7e6a50":"#e0a800",X+T-6,Y+2,4,T-4);px(u?"#c8b28e":"#fff2a8",X+2,Y+2,T-4,3);
+  [[5,5],[T-9,5],[5,T-9],[T-9,T-9]].forEach(([a,b])=>px(u?"#6a5840":"#a87400",X+a,Y+b,3,3));
+  if(!u){const bob=Math.sin(frame/10)>0?-1:0;x.fillStyle="#6a3c00";x.font="16px 'Press Start 2P',monospace";x.textAlign="center";x.fillText("?",X+T/2+1,Y+T/2+9+bob)}}
+ else if(ch=='C'){const b=Math.abs(Math.sin(frame/8+col))*3;px("#2a1e2e",X+12,Y+4+b,8,4);px("#2a1e2e",X+8,Y+8+b,16,16);px("#2a1e2e",X+12,Y+24+b,8,3);px("#1fa3d8",X+10,Y+10+b,12,12);px("#1fa3d8",X+13,Y+6+b,6,4);px("#1fa3d8",X+13,Y+22+b,6,3);px("#bff0ff",X+12,Y+12+b,3,5)}
+}
+function flag(X,Y){const open=ans>=QS[lv].length;px("#e8e4d8",X+14,Y-6*T+8,4,6*T);px("#2a1e2e",X+10,Y-6*T+2,12,8);px(open?"#5fe0a8":"#ff6b5e",X+18,Y-6*T+12,36,26);px("#fffdf6",X+22,Y-6*T+16,28,18);px(open?"#5fe0a8":"#ff6b5e",X+25,Y-6*T+21,22,3);px(open?"#5fe0a8":"#ff6b5e",X+25,Y-6*T+28,16,3);
+ x.fillStyle="#2a1e2e";x.font="8px 'Press Start 2P',monospace";x.textAlign="center";x.fillText(open?"PRINT!":"LOCKED",X+18,Y-6*T-4)}
+function draw(){lv?bgGallery():bgStudio();
+ const s0=Math.floor(cam/T),s1=s0+Math.ceil(W/T)+1;
+ for(let r=0;r<ROWS;r++)for(let col=s0;col<=s1;col++){const ch=tile(col,r);if(ch==' ')continue;if(ch=='F')flag(col*T-cam,r*T);else tileArt(ch,col*T-cam,r*T,r,col)}
+ L.enemies.forEach(e=>{if(e.alive){const f=Math.floor(frame/14)%2;spr(x,BUG[f],BCOL,e.x-cam-2,e.y-2,2,e.vx>0)}});
+ if(!(inv>0&&frame%8<4)){const air=!P.on,legs=air?LEGS[2]:(P.vx!=0?LEGS[Math.floor(P.step/7)%2]:LEGS[0]);
+  if(P.face>0)px("#f08a24",P.x-cam-14,P.y+22,10,6),px("#fff0d6",P.x-cam-14,P.y+22,4,6);else px("#f08a24",P.x-cam+26,P.y+22,10,6),px("#fff0d6",P.x-cam+32,P.y+22,4,6);
+  spr(x,head(P.mood),HCOL,P.x-cam-5,P.y-2,2,P.face<0);spr(x,legs,HCOL,P.x-cam-5,P.y-2+HEAD.length*2,2,P.face<0)}
+ px("#2a1e2e",8,6,W-16,30);px("#fffdf6",10,8,W-20,26);px("#1b1030",12,10,W-24,22);
+ x.font="10px 'Press Start 2P',monospace";x.textAlign="left";x.fillStyle="#fffdf6";x.fillText(NAMES[lv].toUpperCase(),22,26);
+ for(let k=0;k<3;k++){const hx=360+k*20;x.fillStyle=k<hearts?"#ff6b8a":"#5a4a7a";x.fillRect(hx+2,16,5,4);x.fillRect(hx+9,16,5,4);x.fillRect(hx,19,16,5);x.fillRect(hx+3,24,10,3);x.fillRect(hx+6,27,4,2)}
+ x.fillStyle="#ffc857";x.fillText("? "+ans+"/"+QS[lv].length,440,26);x.fillStyle="#fffdf6";x.textAlign="right";x.fillText("SCORE "+String(score).padStart(5,"0"),W-22,26);
+ if(toast){x.font="10px 'Press Start 2P',monospace";x.textAlign="center";const tw=x.measureText(toast[0]).width+28;px("#fffdf6",W/2-tw/2-2,50,tw+4,32);px("#1b1030",W/2-tw/2,52,tw,28);x.fillStyle="#ffc857";x.fillText(toast[0],W/2,71)}
+}
+function loop(){if(state=='play')update();if(L)draw();requestAnimationFrame(loop)}
+addEventListener('keydown',e=>{if(state!='play')return;keys[e.key]=true;if([' ','ArrowUp','ArrowLeft','ArrowRight','ArrowDown'].includes(e.key))e.preventDefault()});
+addEventListener('keyup',e=>{keys[e.key]=false});
+const hold=(id,k)=>{const b=$(id),on=e=>{e.preventDefault();if(state=='play')keys[k]=true},off=e=>{e.preventDefault();keys[k]=false};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off)};
+hold('pl','ArrowLeft');hold('pr','ArrowRight');hold('pj',' ');
+$('go').onclick=()=>{$('start').classList.remove('on');load(0);state='play';ac();sfx('clear');startBgm()};
+$('snd').onclick=()=>{ac();setMute(!muted)};
+addEventListener('keydown',e=>{if(e.key=='m'||e.key=='M'){ac();setMute(!muted)}});
+load(0);loop();$('go').focus();
+}
+</script>
+</body>
+</html>
